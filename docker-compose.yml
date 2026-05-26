@@ -1,0 +1,27 @@
+services:
+  app:
+    build: ./app
+    container_name: rc-hello-service
+    expose:
+      - "5000"
+    networks:
+      - rc-network
+    restart: unless-stopped
+
+  proxy:
+    build: ./proxy
+    container_name: rc-reverse-proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      - app
+    networks:
+      - rc-network
+    restart: unless-stopped
+
+networks:
+  rc-network:
+    driver: bridge
